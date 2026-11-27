@@ -1,9 +1,8 @@
-"""Academic PDF screening report generator for RetiScan-AI.
+"""Ophthalmic PDF screening report generator for RetiScan-AI.
 
-Produces a professionally formatted research screening report using ReportLab
-with retinal imagery, 5-grade & binary predictions, IQA heuristic warnings,
-optional Grad-CAM overlay, model provenance, timestamp, and prominent
-non-clinical medical disclaimers. No patient PII is required or stored.
+Produces a cleanly laid-out, overflow-free ReportLab PDF containing retinal
+imagery, 5-grade & binary predictions, IQA metrics, optional Grad-CAM overlay,
+model provenance, UTC timestamp, and mandatory scientific/medical disclaimers.
 """
 
 from __future__ import annotations
@@ -37,7 +36,7 @@ from retiscan.config import (
 from retiscan.inference import PredictionResult
 
 
-def _pil_to_flowable(image: Image.Image, max_width: float = 160, max_height: float = 155) -> RLImage:
+def _pil_to_flowable(image: Image.Image, max_width: float = 158, max_height: float = 150) -> RLImage:
     rgb = image.convert("RGB")
     rgb.thumbnail((800, 800), Image.Resampling.LANCZOS)
     w, h = rgb.size
@@ -48,141 +47,188 @@ def _pil_to_flowable(image: Image.Image, max_width: float = 160, max_height: flo
     return RLImage(buf, width=w * factor, height=h * factor)
 
 
+def _wrap_token(text: str) -> str:
+    """Allow ReportLab to break long underscore-joined tokens cleanly inside table cells."""
+    return escape(text).replace("_", "_<wbr/>")
+
+
 def create_academic_pdf_report(
     prediction: PredictionResult,
     quality: Dict[str, Any],
     original_image: Image.Image,
     heatmap_image: Optional[Image.Image] = None,
-    case_reference: str = "Anonymous FYP Case",
+    case_reference: str = "CASE-001",
 ) -> bytes:
-    """Generate an academic PDF screening report and return raw PDF bytes."""
+    """Generate a professionally formatted PDF screening report and return raw PDF bytes."""
     buff = BytesIO()
+    content_w = A4[0] - 72  # 523.27 pt with 36 pt left/right margins
     doc = SimpleDocTemplate(
         buff,
         pagesize=A4,
         rightMargin=36,
         leftMargin=36,
-        topMargin=36,
+        topMargin=32,
         bottomMargin=36,
-        title="RetiScan-AI Academic Screening Research Report",
-        author="RetiScan-AI FYP Prototype",
+        title="RetiScan-AI Retinal Screening Report",
+        author="RetiScan-AI Workstation",
     )
 
     styles = getSampleStyleSheet()
-    title_style = ParagraphStyle(
-        name="ReportTitle",
+    header_title = ParagraphStyle(
+        name="HeaderTitle",
         parent=styles["Title"],
-        fontSize=17,
-        leading=21,
-        textColor=colors.HexColor("#102A43"),
-        spaceAfter=4,
+        fontName="Helvetica-Bold",
+        fontSize=15.5,
+        leading=19,
+        textColor=colors.white,
+        alignment=0,
+        spaceAfter=2,
     )
-    subtitle_style = ParagraphStyle(
-        name="ReportSubtitle",
+    header_sub = ParagraphStyle(
+        name="HeaderSub",
         parent=styles["Normal"],
-        fontSize=9.5,
-        leading=13,
-        textColor=colors.HexColor("#486581"),
-        spaceAfter=10,
+        fontName="Helvetica",
+        fontSize=8.8,
+        leading=11.5,
+        textColor=colors.HexColor("#D9E8F5"),
+        alignment=0,
     )
     section_style = ParagraphStyle(
         name="SectionHead",
         parent=styles["Heading2"],
-        fontSize=11.5,
-        leading=15,
-        textColor=colors.HexColor("#102A43"),
+        fontName="Helvetica-Bold",
+        fontSize=10.8,
+        leading=14,
+        textColor=colors.HexColor("#0F2942"),
         spaceBefore=10,
-        spaceAfter=6,
+        spaceAfter=5,
+        keepWithNext=True,
+    )
+    cell_label = ParagraphStyle(
+        name="CellLabel",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8.2,
+        leading=11,
+        textColor=colors.HexColor("#102A43"),
+        splitLongWords=1,
+    )
+    cell_val = ParagraphStyle(
+        name="CellVal",
+        parent=styles["Normal"],
+        fontName="Helvetica",
+        fontSize=8.2,
+        leading=11,
+        textColor=colors.HexColor("#243B53"),
+        splitLongWords=1,
+    )
+    cell_head = ParagraphStyle(
+        name="CellHead",
+        parent=styles["Normal"],
+        fontName="Helvetica-Bold",
+        fontSize=8.3,
+        leading=11,
+        textColor=colors.white,
     )
     notice_style = ParagraphStyle(
         name="NoticeBox",
         parent=styles["Normal"],
-        fontSize=8.5,
-        leading=12,
-        textColor=colors.HexColor("#8B1E1E"),
+        fontName="Helvetica",
+        fontSize=7.8,
+        leading=10.8,
+        textColor=colors.HexColor("#742A2A"),
     )
     body_style = ParagraphStyle(
         name="BodySmall",
         parent=styles["Normal"],
-        fontSize=9,
-        leading=12.5,
-        textColor=colors.HexColor("#243B53"),
+        fontName="Helvetica",
+        fontSize=8.1,
+        leading=11,
+        textColor=colors.HexColor("#334E68"),
     )
     caption_style = ParagraphStyle(
         name="ImgCaption",
         parent=styles["Normal"],
-        fontSize=8,
-        leading=10.5,
+        fontName="Helvetica",
+        fontSize=7.8,
+        leading=10,
         alignment=1,
         textColor=colors.HexColor("#486581"),
     )
 
     generated_utc = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    safe_ref = escape(str(case_reference).strip() or "Anonymous FYP Case")
+    safe_ref = escape(str(case_reference).strip() or "CASE-001")
     prov = prediction.provenance
 
-    story = [
-        Paragraph("RetiScan-AI | Academic Retinal Screening Report", title_style),
-        Paragraph(
-            "Explainable Diabetic Retinopathy Screening & Severity Classification Research Prototype",
-            subtitle_style,
-        ),
-    ]
-
-    # Prominent red-bordered medical disclaimer box
-    disclaimer_table = Table([[Paragraph(escape(MEDICAL_DISCLAIMER), notice_style)]], colWidths=[523])
-    disclaimer_table.setStyle(
+    # 1. Polished Navy Header Banner
+    banner = Table(
+        [
+            [
+                [
+                    Paragraph("RetiScan-AI | Ophthalmic Retinal Screening Report", header_title),
+                    Paragraph(
+                        "Explainable Diabetic Retinopathy Severity Classification &amp; Screening Summary",
+                        header_sub,
+                    ),
+                ]
+            ]
+        ],
+        colWidths=[content_w],
+    )
+    banner.setStyle(
         TableStyle(
             [
-                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF5F5")),
-                ("BOX", (0, 0), (-1, -1), 1.0, colors.HexColor("#C53030")),
-                ("LEFTPADDING", (0, 0), (-1, -1), 10),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
-                ("TOPPADDING", (0, 0), (-1, -1), 8),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#0F2942")),
+                ("LEFTPADDING", (0, 0), (-1, -1), 14),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 14),
+                ("TOPPADDING", (0, 0), (-1, -1), 11),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 11),
             ]
         )
     )
-    story.extend([disclaimer_table, Spacer(1, 10)])
 
-    # Case & Model Provenance Metadata
+    story = [banner, Spacer(1, 9)]
+
+    # 2. Case & Model Provenance Metadata (all cells wrapped via Paragraph -> zero overflow!)
     meta_rows = [
-        ["Case Reference (Anonymous)", safe_ref, "Generated (UTC)", generated_utc],
         [
-            "Model Backbone",
-            f"{prov.backbone} ({prov.checkpoint_name})",
-            "Preprocess Version",
-            prov.preprocess_version,
+            Paragraph("Case Reference", cell_label),
+            Paragraph(safe_ref, cell_val),
+            Paragraph("Generated (UTC)", cell_label),
+            Paragraph(escape(generated_utc), cell_val),
         ],
         [
-            "Training Sources",
-            ", ".join(s.upper() for s in prov.training_sources),
-            "External Messidor-1",
-            "Excluded from training (Evaluation PENDING)",
+            Paragraph("Model Backbone", cell_label),
+            Paragraph(_wrap_token(f"{prov.backbone} ({prov.checkpoint_name})"), cell_val),
+            Paragraph("Preprocess Version", cell_label),
+            Paragraph(_wrap_token(prov.preprocess_version), cell_val),
+        ],
+        [
+            Paragraph("Training Sources", cell_label),
+            Paragraph(escape(", ".join(s.upper() for s in prov.training_sources)), cell_val),
+            Paragraph("External Messidor-1", cell_label),
+            Paragraph("Excluded from training (Evaluation PENDING)", cell_val),
         ],
     ]
-    meta_table = Table(meta_rows, colWidths=[120, 145, 110, 148], hAlign="LEFT")
+    meta_table = Table(meta_rows, colWidths=[96, 152, 98, content_w - 346], hAlign="LEFT")
     meta_table.setStyle(
         TableStyle(
             [
                 ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD2D9")),
                 ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F0F4F8")),
                 ("BACKGROUND", (2, 0), (2, -1), colors.HexColor("#F0F4F8")),
-                ("FONTSIZE", (0, 0), (-1, -1), 8),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTNAME", (2, 0), (2, -1), "Helvetica-Bold"),
                 ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-                ("LEFTPADDING", (0, 0), (-1, -1), 6),
-                ("RIGHTPADDING", (0, 0), (-1, -1), 6),
+                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 7),
                 ("TOPPADDING", (0, 0), (-1, -1), 5),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
             ]
         )
     )
-    story.extend([meta_table, Spacer(1, 10)])
+    story.extend([meta_table, Spacer(1, 8)])
 
-    # Prediction Summary
-    story.append(Paragraph("1. Screening & Severity Classification Summary", section_style))
+    # 3. Screening & Severity Classification Summary
+    story.append(Paragraph("1. Screening &amp; Severity Classification Summary", section_style))
     iqa_warnings = quality.get("heuristic_warnings", [])
     iqa_summary = (
         "; ".join(iqa_warnings)
@@ -191,116 +237,200 @@ def create_academic_pdf_report(
     )
 
     summary_rows = [
-        ["Predicted DR Grade (0–4)", f"Grade {prediction.grade_0_to_4} — {prediction.grade_name}"],
-        ["Top-Class Probability (Uncalibrated)", f"{prediction.grade_confidence_uncalibrated:.2%}"],
-        ["Binary DR Screening Score P(DR) (Uncalibrated)", f"{prediction.p_dr_uncalibrated:.2%}"],
         [
-            "Binary Research Screening Flag",
-            f"{'Positive (DR Flagged)' if prediction.dr_flag else 'Negative (Below Threshold)'} "
-            f"[Research threshold >= {prediction.screening_threshold:.2f}]",
+            Paragraph("Predicted DR Grade (0–4)", cell_label),
+            Paragraph(escape(f"Grade {prediction.grade_0_to_4} — {prediction.grade_name}"), cell_val),
         ],
-        ["Image Quality Assessment (Uncalibrated)", iqa_summary],
+        [
+            Paragraph("Top-Class Confidence (Uncalibrated)", cell_label),
+            Paragraph(f"{prediction.grade_confidence_uncalibrated:.2%}", cell_val),
+        ],
+        [
+            Paragraph("Binary DR Probability P(DR) (Uncalibrated)", cell_label),
+            Paragraph(f"{prediction.p_dr_uncalibrated:.2%}", cell_val),
+        ],
+        [
+            Paragraph("Binary Screening Flag", cell_label),
+            Paragraph(
+                escape(
+                    f"{'Positive (DR Flagged)' if prediction.dr_flag else 'Negative (Below Threshold)'} "
+                    f"[Threshold >= {prediction.screening_threshold:.2f}]"
+                ),
+                cell_val,
+            ),
+        ],
+        [
+            Paragraph("Image Quality Assessment", cell_label),
+            Paragraph(escape(iqa_summary), cell_val),
+        ],
     ]
-    summary_table = Table(summary_rows, colWidths=[215, 308], hAlign="LEFT")
+    summary_table = Table(summary_rows, colWidths=[205, content_w - 205], hAlign="LEFT")
     summary_table.setStyle(
         TableStyle(
             [
                 ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD2D9")),
                 ("BACKGROUND", (0, 0), (0, -1), colors.HexColor("#F0F4F8")),
-                ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8.8),
-                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
                 ("LEFTPADDING", (0, 0), (-1, -1), 8),
                 ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-                ("TOPPADDING", (0, 0), (-1, -1), 6),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
-            ]
-        )
-    )
-    story.append(summary_table)
-
-    # Five-Grade Probability Distribution
-    story.append(Paragraph("2. Five-Grade Class Probabilities (Uncalibrated Softmax)", section_style))
-    prob_rows = [["DR Grade", "Clinical Label (Research Taxonomy)", "Model Probability"]]
-    for idx, name in enumerate(GRADE_NAMES):
-        prob_val = float(prediction.grade_probabilities.get(str(idx), 0.0))
-        marker = "  <-- Predicted" if idx == prediction.grade_0_to_4 else ""
-        prob_rows.append([f"Grade {idx}", name, f"{prob_val:.2%}{marker}"])
-    prob_table = Table(prob_rows, colWidths=[90, 260, 173], hAlign="LEFT")
-    prob_table.setStyle(
-        TableStyle(
-            [
-                ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD2D9")),
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#102A43")),
-                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8.5),
-                ("LEFTPADDING", (0, 0), (-1, -1), 8),
                 ("TOPPADDING", (0, 0), (-1, -1), 5),
                 ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
             ]
         )
     )
+    story.append(summary_table)
+
+    # 4. Five-Grade Probability Distribution
+    story.append(Paragraph("2. Five-Grade ICDR Probability Distribution", section_style))
+    prob_rows = [
+        [
+            Paragraph("DR Grade", cell_head),
+            Paragraph("ICDR Severity Label", cell_head),
+            Paragraph("Model Probability", cell_head),
+        ]
+    ]
+    for idx, name in enumerate(GRADE_NAMES):
+        prob_val = float(prediction.grade_probabilities.get(str(idx), 0.0))
+        is_pred = idx == prediction.grade_0_to_4
+        marker = "  (Predicted)" if is_pred else ""
+        st_use = cell_label if is_pred else cell_val
+        prob_rows.append(
+            [
+                Paragraph(f"Grade {idx}", st_use),
+                Paragraph(escape(name), st_use),
+                Paragraph(f"{prob_val:.2%}{marker}", st_use),
+            ]
+        )
+    prob_table = Table(prob_rows, colWidths=[90, 265, content_w - 355], hAlign="LEFT")
+    prob_table.setStyle(
+        TableStyle(
+            [
+                ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD2D9")),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#153E66")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
+            ]
+        )
+    )
     story.append(prob_table)
 
-    # Visual Evidence Panel (Original, Preprocessed, Optional Grad-CAM)
-    story.append(Paragraph("3. Retinal Imagery & Explainability Panel", section_style))
+    # 5. Visual Evidence Panel (Original, Preprocessed, Optional Grad-CAM)
+    story.append(Paragraph("3. Retinal Imagery &amp; Explainability Panel", section_style))
     panels = [
-        (_pil_to_flowable(original_image), "Original Uploaded Photograph"),
+        (_pil_to_flowable(original_image), "Original Retinal Photograph"),
         (_pil_to_flowable(prediction.preprocessed_image), "Preprocessed Input (256x256 CLAHE)"),
     ]
     if heatmap_image is not None:
-        panels.append((_pil_to_flowable(heatmap_image), "Grad-CAM Attention Overlay (Unvalidated)"))
+        panels.append((_pil_to_flowable(heatmap_image), "Grad-CAM Attention Overlay"))
 
-    col_w = 523 / len(panels)
-    img_row = [p[0] for p in panels]
-    cap_row = [Paragraph(p[1], caption_style) for p in panels]
-    img_table = Table([img_row, cap_row], colWidths=[col_w] * len(panels), hAlign="LEFT")
+    col_w = content_w / len(panels)
+    img_table = Table(
+        [[p[0] for p in panels], [Paragraph(p[1], caption_style) for p in panels]],
+        colWidths=[col_w] * len(panels),
+        hAlign="LEFT",
+    )
     img_table.setStyle(
         TableStyle(
             [
+                ("BOX", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD2D9")),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FAFBFD")),
                 ("ALIGN", (0, 0), (-1, -1), "CENTER"),
                 ("VALIGN", (0, 0), (-1, 0), "MIDDLE"),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("TOPPADDING", (0, 0), (-1, -1), 6),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
             ]
         )
     )
     story.append(KeepTogether([img_table, Spacer(1, 6)]))
 
-    # IQA Heuristic Metrics Table
-    story.append(Paragraph("4. Research Image Quality Profiling (Uncalibrated Heuristics)", section_style))
+    # 6. Image Quality Profiling Metrics (keep heading + table together so heading never orphans)
+    iqa_heading = Paragraph("4. Image Quality Profiling Metrics", section_style)
     iqa_rows = [
-        ["Metric", "Measured Value", "Heuristic Threshold"],
-        ["Median Brightness (Illumination)", f"{quality.get('median_brightness', 0):.2f} / 255", "25 – 215"],
-        ["Contrast (Grayscale Std Dev)", f"{quality.get('contrast_std', 0):.2f}", ">= 18"],
-        ["Sharpness (Laplacian Variance)", f"{quality.get('laplacian_variance', 0):.2f}", ">= 35"],
-        ["Visible Retinal Field Coverage", f"{quality.get('foreground_fraction', 0):.1%}", ">= 6%"],
+        [
+            Paragraph("Quality Metric", cell_head),
+            Paragraph("Measured Value", cell_head),
+            Paragraph("Reference Range", cell_head),
+        ],
+        [
+            Paragraph("Median Brightness (Illumination)", cell_val),
+            Paragraph(f"{quality.get('median_brightness', 0):.2f} / 255", cell_val),
+            Paragraph("25 – 215", cell_val),
+        ],
+        [
+            Paragraph("Contrast (Grayscale Std Dev)", cell_val),
+            Paragraph(f"{quality.get('contrast_std', 0):.2f}", cell_val),
+            Paragraph(">= 18", cell_val),
+        ],
+        [
+            Paragraph("Sharpness (Laplacian Variance)", cell_val),
+            Paragraph(f"{quality.get('laplacian_variance', 0):.2f}", cell_val),
+            Paragraph(">= 35", cell_val),
+        ],
+        [
+            Paragraph("Visible Retinal Field Coverage", cell_val),
+            Paragraph(f"{quality.get('foreground_fraction', 0):.1%}", cell_val),
+            Paragraph(">= 6%", cell_val),
+        ],
     ]
-    iqa_table = Table(iqa_rows, colWidths=[230, 145, 148], hAlign="LEFT")
+    iqa_table = Table(iqa_rows, colWidths=[235, 140, content_w - 375], hAlign="LEFT")
     iqa_table.setStyle(
         TableStyle(
             [
                 ("GRID", (0, 0), (-1, -1), 0.35, colors.HexColor("#CBD2D9")),
-                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#F0F4F8")),
-                ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-                ("FONTSIZE", (0, 0), (-1, -1), 8.3),
-                ("LEFTPADDING", (0, 0), (-1, -1), 7),
-                ("TOPPADDING", (0, 0), (-1, -1), 4),
-                ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#153E66")),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F8FAFC")]),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 8),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+                ("TOPPADDING", (0, 0), (-1, -1), 4.5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 4.5),
             ]
         )
     )
-    story.append(iqa_table)
-    story.append(Spacer(1, 8))
+    story.append(KeepTogether([iqa_heading, iqa_table, Spacer(1, 8)]))
 
-    # Closing Limitations & Qualifications
-    story.append(Paragraph("5. Scientific Qualifications & Limitations", section_style))
-    story.append(Paragraph(f"<b>Explainability:</b> {escape(GRADCAM_DISCLAIMER)}", body_style))
-    story.append(Spacer(1, 3))
-    story.append(Paragraph(f"<b>Image Quality:</b> {escape(IQA_DISCLAIMER)}", body_style))
-    story.append(Spacer(1, 3))
-    story.append(Paragraph(f"<b>External Validation:</b> {escape(MESSIDOR_DISCLAIMER)}", body_style))
+    # 7. Scientific & Clinical Notice Footer Block
+    notice_block = Table(
+        [
+            [
+                [
+                    Paragraph(f"<b>Clinical &amp; Regulatory Notice:</b> {escape(MEDICAL_DISCLAIMER)}", notice_style),
+                    Spacer(1, 3),
+                    Paragraph(f"<b>Explainability:</b> {escape(GRADCAM_DISCLAIMER)}", body_style),
+                    Spacer(1, 2),
+                    Paragraph(f"<b>Image Quality:</b> {escape(IQA_DISCLAIMER)}", body_style),
+                    Spacer(1, 2),
+                    Paragraph(f"<b>External Validation:</b> {escape(MESSIDOR_DISCLAIMER)}", body_style),
+                ]
+            ]
+        ],
+        colWidths=[content_w],
+    )
+    notice_block.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFF8F8")),
+                ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#E53E3E")),
+                ("LEFTPADDING", (0, 0), (-1, -1), 9),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+                ("TOPPADDING", (0, 0), (-1, -1), 7),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 7),
+            ]
+        )
+    )
+    story.append(KeepTogether([notice_block]))
 
-    doc.build(story)
+    def _draw_footer(canvas, doc_obj):
+        canvas.saveState()
+        canvas.setFont("Helvetica", 7.5)
+        canvas.setFillColor(colors.HexColor("#627D98"))
+        canvas.drawString(36, 18, f"RetiScan-AI Screening Report | Case: {case_reference} | {generated_utc}")
+        canvas.drawRightString(A4[0] - 36, 18, f"Page {doc_obj.page}")
+        canvas.restoreState()
+
+    doc.build(story, onFirstPage=_draw_footer, onLaterPages=_draw_footer)
     return buff.getvalue()
