@@ -91,27 +91,8 @@ def main() -> None:
     d_meta = runtime_status.device.metadata
     mess = runtime_status.messidor
 
-    if "active_page" not in st.session_state:
-        st.session_state["active_page"] = PAGES[0]
-
-    def _sync_from_sidebar() -> None:
-        st.session_state["active_page"] = st.session_state["sidebar_nav_radio"]
-
-    def _sync_from_top() -> None:
-        st.session_state["active_page"] = st.session_state["top_nav_radio"]
-
-    # Sidebar: diagnostics, provenance, mobile LAN access, and manual status refresh
+    # Sidebar: system diagnostics, model provenance, mobile LAN access & status refresh
     with st.sidebar:
-        st.markdown("## Navigation")
-        st.radio(
-            "Select Workspace",
-            options=PAGES,
-            index=PAGES.index(st.session_state["active_page"]),
-            key="sidebar_nav_radio",
-            on_change=_sync_from_sidebar,
-            label_visibility="collapsed",
-        )
-        st.markdown("---")
         st.markdown("### Active Model (Verified)")
         st.markdown(
             f"- **Status:** `{runtime_status.model.state}`\n"
@@ -140,18 +121,16 @@ def main() -> None:
         st.caption(f"Last verified: {runtime_status.checked_at_utc}")
         st.caption("Local-only processing · Zero cloud image transmission.")
 
-    # Always-accessible compact top navigation bar (no sidebar needed on desktop or mobile!)
-    st.radio(
+    # Single clean horizontal top navigation bar
+    active_page = st.radio(
         "Workspace",
         options=PAGES,
-        index=PAGES.index(st.session_state["active_page"]),
+        index=0,
         key="top_nav_radio",
-        on_change=_sync_from_top,
         horizontal=True,
         label_visibility="collapsed",
     )
 
-    active_page = st.session_state["active_page"]
     if active_page == "Project Overview":
         render_overview_page(engine.provenance, artifacts, runtime_status)
     elif active_page == "Retinal Image Analysis":

@@ -19,13 +19,13 @@ def test_streamlit_app_boots_and_renders_all_pages():
     assert len(at.subheader) > 0
     assert "Retinal Image Analysis" in at.subheader[0].value
 
-    # Switch to Project Overview
-    at.sidebar.radio[0].set_value("Project Overview").run()
+    # Switch to Project Overview via top navigation bar
+    at.radio[0].set_value("Project Overview").run()
     assert not at.exception, f"Exception on Project Overview: {at.exception}"
     assert any("Project Overview" in s.value for s in at.subheader)
 
-    # Switch to Research Results & Audit
-    at.sidebar.radio[0].set_value("Research Results & Audit").run()
+    # Switch to Research Results & Audit via top navigation bar
+    at.radio[0].set_value("Research Results & Audit").run()
     assert not at.exception, f"Exception on Research Results & Audit: {at.exception}"
     assert any("Research Results" in s.value for s in at.subheader)
     assert any(
