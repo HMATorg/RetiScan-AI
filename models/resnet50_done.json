@@ -1,0 +1,5 @@
+{
+  "model": "resnet50",
+  "checkpoint": "/content/retiscan_v12_full/models/resnet50_best.pt",
+  "val_score": 0.6571505115843311
+}

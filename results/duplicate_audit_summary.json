@@ -1,0 +1,38 @@
+{
+  "enabled": true,
+  "policy": "quarantine contradictory labels and cross-source identical bytes; deduplicate agreeing within-source copies",
+  "records_before": 38788,
+  "records_after": 38630,
+  "exact_duplicate_groups": 123,
+  "conflicting_label_groups": 30,
+  "cross_source_groups": 0,
+  "quarantined_groups": 30,
+  "quarantined_records": 62,
+  "deduplicated_agreeing_records": 96,
+  "exact_duplicate_count": 158,
+  "counts_before": {
+    "eyepacs": 35126,
+    "aptos": 3662
+  },
+  "counts_after": {
+    "eyepacs": 35126,
+    "aptos": 3504
+  },
+  "quarantined_per_dataset": {
+    "aptos": 62
+  },
+  "quarantine_fraction_per_dataset": {
+    "eyepacs": 0.0,
+    "aptos": 0.016930638995084655
+  },
+  "max_quarantine_fraction": 0.1,
+  "audit_files": [
+    "duplicate_image_audit.csv",
+    "quarantined_label_conflicts_and_source_overlap.csv",
+    "conflicting_duplicate_examples.png",
+    "sha256_cache.sqlite3"
+  ],
+  "unique_files_hashed": 38788,
+  "cache_hits": 0,
+  "cache_db": "sha256_cache.sqlite3"
+}

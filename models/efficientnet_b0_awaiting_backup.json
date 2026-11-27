@@ -1,0 +1,1 @@
+{"event_id": "efficientnet_b0:finetune:10", "backbone": "efficientnet_b0", "phase": "finetune", "epoch": 10, "val_score": 0.6279558860332702, "latest_path": "/content/retiscan_v12_full/models/efficientnet_b0_latest.pt", "best_path": "/content/retiscan_v12_full/models/efficientnet_b0_best.pt", "history_path": "/content/retiscan_v12_full/models/efficientnet_b0_history.csv"}

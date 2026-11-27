@@ -1,0 +1,40 @@
+WORKER: efficientnet_b0, GPU=NVIDIA L4, CUDA_VISIBLE_DEVICES=0
+Downloading: "https://download.pytorch.org/models/efficientnet_b0_rwightman-7f5810bc.pth" to /root/.cache/torch/hub/checkpoints/efficientnet_b0_rwightman-7f5810bc.pth
+  0%|          | 0.00/20.5M [00:00<?, ?B/s]100%|██████████| 20.5M/20.5M [00:00<00:00, 232MB/s]
+efficientnet_b0 head 1/2 loss 0.8724 val_score 0.5383 minutes 0.66
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:head:1
+REMOTE BACKUP VERIFIED: efficientnet_b0:head:1
+efficientnet_b0 head 2/2 loss 0.7736 val_score 0.5355 minutes 0.39
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:head:2
+REMOTE BACKUP VERIFIED: efficientnet_b0:head:2
+efficientnet_b0 finetune 1/10 loss 0.7037 val_score 0.5683 minutes 1.94
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:1
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:1
+efficientnet_b0 finetune 2/10 loss 0.4931 val_score 0.5900 minutes 1.12
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:2
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:2
+efficientnet_b0 finetune 3/10 loss 0.4154 val_score 0.6165 minutes 1.12
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:3
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:3
+efficientnet_b0 finetune 4/10 loss 0.3633 val_score 0.6143 minutes 1.12
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:4
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:4
+efficientnet_b0 finetune 5/10 loss 0.3237 val_score 0.6111 minutes 1.10
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:5
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:5
+efficientnet_b0 finetune 6/10 loss 0.2970 val_score 0.6210 minutes 1.10
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:6
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:6
+efficientnet_b0 finetune 7/10 loss 0.2677 val_score 0.6234 minutes 1.11
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:7
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:7
+efficientnet_b0 finetune 8/10 loss 0.2523 val_score 0.6299 minutes 1.11
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:8
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:8
+efficientnet_b0 finetune 9/10 loss 0.2380 val_score 0.6233 minutes 1.11
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:9
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:9
+efficientnet_b0 finetune 10/10 loss 0.2168 val_score 0.6280 minutes 1.11
+WAITING FOR VERIFIED GOOGLE DRIVE BACKUP: efficientnet_b0:finetune:10
+REMOTE BACKUP VERIFIED: efficientnet_b0:finetune:10
+DONE: {'model': 'efficientnet_b0', 'checkpoint': '/content/retiscan_v12_full/models/efficientnet_b0_best.pt', 'val_score': 0.6299178421708744}

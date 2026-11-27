@@ -1,0 +1,36 @@
+{
+  "research_protocol": "APTOS + EyePACS supervised training; original Messidor-1 completely unseen external test",
+  "dataset_audit_scope": "FULL_COHORT",
+  "input_records": {
+    "aptos": 3662,
+    "eyepacs": 35126
+  },
+  "split_counts": {
+    "train": 27038,
+    "val": 5796,
+    "test": 5796
+  },
+  "validation_model_comparison": [
+    {
+      "model": "efficientnet_b0",
+      "checkpoint": "/content/retiscan_v12_full/models/efficientnet_b0_best.pt",
+      "val_score": 0.6299178421708744
+    },
+    {
+      "model": "resnet50",
+      "checkpoint": "/content/retiscan_v12_full/models/resnet50_best.pt",
+      "val_score": 0.6571505115843311
+    }
+  ],
+  "external_messidor_status": "PENDING_OFFICIAL_MESSIDOR_1",
+  "gradcam_status": "GENERATED",
+  "iqa_status": "PRELIMINARY_HEURISTICS_NOT_CLINICALLY_CALIBRATED",
+  "checkpoint": "resnet50_best.pt",
+  "preprocess_version": "v11_colab_fastdecode_crop512_resizefirst_clahe2",
+  "device": "NVIDIA L4",
+  "remaining_requirements": [
+    "External Messidor-1 requires genuine authorized annotations",
+    "Quality gate threshold validation and clinical review",
+    "Domain-shift ablations and controlled research comparison beyond this baseline"
+  ]
+}

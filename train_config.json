@@ -1,0 +1,22 @@
+{
+  "seed": 42,
+  "run_profile": "FULL_RESEARCH_APTOS_EYEPACS_MESSIDOR1_EXTERNAL_LOCKED",
+  "pilot_limit_per_grade": null,
+  "image_size": 256,
+  "batch_size": 32,
+  "workers_per_model": 4,
+  "use_clahe": true,
+  "pretrained": true,
+  "head_epochs": 2,
+  "finetune_epochs": 10,
+  "patience": 3,
+  "head_lr": 0.001,
+  "finetune_lr": 7e-05,
+  "weight_decay": 0.0001,
+  "consistency_weight": 0.1,
+  "gpu_rotation": true,
+  "backup_model_dir": null,
+  "require_remote_ack": true,
+  "remote_ack_timeout_seconds": 1800,
+  "cache_signature": "36ad4c98bd975ed69ef80999d518035867117121f4a93ebe89cc79ad8e61e9b4"
+}

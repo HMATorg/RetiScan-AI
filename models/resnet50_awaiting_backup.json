@@ -1,0 +1,1 @@
+{"event_id": "resnet50:finetune:10", "backbone": "resnet50", "phase": "finetune", "epoch": 10, "val_score": 0.6324527086962719, "latest_path": "/content/retiscan_v12_full/models/resnet50_latest.pt", "best_path": "/content/retiscan_v12_full/models/resnet50_best.pt", "history_path": "/content/retiscan_v12_full/models/resnet50_history.csv"}

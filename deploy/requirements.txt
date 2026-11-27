@@ -1,0 +1,11 @@
+torch>=2.3
+torchvision>=0.18
+numpy
+pandas
+Pillow
+opencv-python-headless
+scikit-learn
+matplotlib
+streamlit
+reportlab
+grad-cam

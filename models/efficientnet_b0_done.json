@@ -1,0 +1,5 @@
+{
+  "model": "efficientnet_b0",
+  "checkpoint": "/content/retiscan_v12_full/models/efficientnet_b0_best.pt",
+  "val_score": 0.6299178421708744
+}

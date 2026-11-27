@@ -1,0 +1,70 @@
+{
+  "efficientnet_b0": {
+    "aptos": {
+      "grade5_accuracy": 0.8136882129277566,
+      "grade5_macro_f1": 0.6467018307316803,
+      "grade5_qwk": 0.8929773935035584,
+      "n": 526,
+      "binary_accuracy": 0.9714828897338403,
+      "binary_f1": 0.9706457925636007,
+      "binary_auroc": 0.994408275462963,
+      "sensitivity": 0.96875,
+      "specificity": 0.9740740740740741,
+      "tn": 263,
+      "fp": 7,
+      "fn": 8,
+      "tp": 248,
+      "decision_rule": "sigmoid(binary head) >= 0.5; NOT clinically calibrated"
+    },
+    "eyepacs": {
+      "grade5_accuracy": 0.5840607210626186,
+      "grade5_macro_f1": 0.4175031578631727,
+      "grade5_qwk": 0.5172871627579594,
+      "n": 5270,
+      "binary_accuracy": 0.6497153700189753,
+      "binary_f1": 0.5192708333333333,
+      "binary_auroc": 0.7565877682494176,
+      "sensitivity": 0.7126518942101501,
+      "specificity": 0.6269697752518729,
+      "tn": 2427,
+      "fp": 1444,
+      "fn": 402,
+      "tp": 997,
+      "decision_rule": "sigmoid(binary head) >= 0.5; NOT clinically calibrated"
+    }
+  },
+  "resnet50": {
+    "aptos": {
+      "grade5_accuracy": 0.8212927756653993,
+      "grade5_macro_f1": 0.6579513756978546,
+      "grade5_qwk": 0.8887452703814247,
+      "n": 526,
+      "binary_accuracy": 0.9809885931558935,
+      "binary_f1": 0.980544747081712,
+      "binary_auroc": 0.9943721064814814,
+      "sensitivity": 0.984375,
+      "specificity": 0.9777777777777777,
+      "tn": 264,
+      "fp": 6,
+      "fn": 4,
+      "tp": 252,
+      "decision_rule": "sigmoid(binary head) >= 0.5; NOT clinically calibrated"
+    },
+    "eyepacs": {
+      "grade5_accuracy": 0.6903225806451613,
+      "grade5_macro_f1": 0.4707381713198277,
+      "grade5_qwk": 0.5940706071281666,
+      "n": 5270,
+      "binary_accuracy": 0.720303605313093,
+      "binary_f1": 0.571262361838278,
+      "binary_auroc": 0.7931731138361553,
+      "sensitivity": 0.7019299499642602,
+      "specificity": 0.7269439421338155,
+      "tn": 2814,
+      "fp": 1057,
+      "fn": 417,
+      "tp": 982,
+      "decision_rule": "sigmoid(binary head) >= 0.5; NOT clinically calibrated"
+    }
+  }
+}

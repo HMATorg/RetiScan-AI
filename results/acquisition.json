@@ -1,0 +1,20 @@
+{
+  "aptos": {
+    "kaggle_slug": "mariaherrerot/aptos2019",
+    "resolved_download_root": "/kaggle/input/aptos2019",
+    "matched": 3662,
+    "labels": [
+      "/content/retiscan_v12_full/inputs/aptos2019/test.csv",
+      "/content/retiscan_v12_full/inputs/aptos2019/train_1.csv",
+      "/content/retiscan_v12_full/inputs/aptos2019/valid.csv"
+    ]
+  },
+  "eyepacs": {
+    "kaggle_slug": "sovitrath/diabetic-retinopathy-2015-data-colored-resized",
+    "resolved_download_root": "/kaggle/input/diabetic-retinopathy-2015-data-colored-resized",
+    "matched": 35126,
+    "labels": [
+      "/content/retiscan_v12_full/inputs/diabetic-retinopathy-2015-data-colored-resized/trainLabels.csv"
+    ]
+  }
+}

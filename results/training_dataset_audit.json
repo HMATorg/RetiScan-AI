@@ -1,0 +1,86 @@
+{
+  "protocol": "APTOS+EyePACS train/val/test, Messidor-1 external locked",
+  "sources": {
+    "aptos": {
+      "root": "/content/retiscan_v12_full/inputs/aptos2019",
+      "matched": 3662,
+      "label_files": [
+        "/content/retiscan_v12_full/inputs/aptos2019/test.csv",
+        "/content/retiscan_v12_full/inputs/aptos2019/train_1.csv",
+        "/content/retiscan_v12_full/inputs/aptos2019/valid.csv"
+      ],
+      "alternatives": [
+        {
+          "root": "/content/retiscan_v12_full/inputs/aptos2019",
+          "matched_images": 3662
+        }
+      ],
+      "original_matched": 3662,
+      "selected_before_dedup": 3662
+    },
+    "eyepacs": {
+      "root": "/content/retiscan_v12_full/inputs/diabetic-retinopathy-2015-data-colored-resized",
+      "matched": 35126,
+      "label_files": [
+        "/content/retiscan_v12_full/inputs/diabetic-retinopathy-2015-data-colored-resized/trainLabels.csv"
+      ],
+      "alternatives": [
+        {
+          "root": "/content/retiscan_v12_full/inputs/diabetic-retinopathy-2015-data-colored-resized",
+          "matched_images": 35126
+        }
+      ],
+      "original_matched": 35126,
+      "selected_before_dedup": 35126
+    }
+  },
+  "dedup": {
+    "enabled": true,
+    "policy": "quarantine contradictory labels and cross-source identical bytes; deduplicate agreeing within-source copies",
+    "records_before": 38788,
+    "records_after": 38630,
+    "exact_duplicate_groups": 123,
+    "conflicting_label_groups": 30,
+    "cross_source_groups": 0,
+    "quarantined_groups": 30,
+    "quarantined_records": 62,
+    "deduplicated_agreeing_records": 96,
+    "exact_duplicate_count": 158,
+    "counts_before": {
+      "eyepacs": 35126,
+      "aptos": 3662
+    },
+    "counts_after": {
+      "eyepacs": 35126,
+      "aptos": 3504
+    },
+    "quarantined_per_dataset": {
+      "aptos": 62
+    },
+    "quarantine_fraction_per_dataset": {
+      "eyepacs": 0.0,
+      "aptos": 0.016930638995084655
+    },
+    "max_quarantine_fraction": 0.1,
+    "audit_files": [
+      "duplicate_image_audit.csv",
+      "quarantined_label_conflicts_and_source_overlap.csv",
+      "conflicting_duplicate_examples.png",
+      "sha256_cache.sqlite3"
+    ],
+    "unique_files_hashed": 38788,
+    "cache_hits": 0,
+    "cache_db": "sha256_cache.sqlite3"
+  },
+  "experiment_scope": "FULL_COHORT",
+  "max_per_source_grade": null,
+  "patient_independence": {
+    "eyepacs": true,
+    "aptos": "unverifiable without subject IDs"
+  },
+  "split_counts": {
+    "train": 27038,
+    "val": 5796,
+    "test": 5796
+  }
+}

@@ -1,0 +1,11 @@
+services:
+  retiscan-ai:
+    build: .
+    container_name: retiscan-ai-realtime
+    ports:
+      - "8505:8501"
+    restart: unless-stopped
+    environment:
+      - STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+      - STREAMLIT_SERVER_MAX_UPLOAD_SIZE=12
+    read_only: false
