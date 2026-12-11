@@ -30,6 +30,7 @@ from retiscan.external_eval import ANNOTATION_EXTENSIONS, IMAGE_EXTENSIONS, inde
 from retiscan.preprocess import PREPROCESS_VERSION
 
 DEFAULT_MESSIDOR_ZIP = ROOT_DIR / "Messidor-1.zip"
+DEFAULT_MESSIDOR_DIR = ROOT_DIR / "messidor1"
 
 
 @dataclass(frozen=True)
@@ -253,7 +254,7 @@ def evaluate_model_status(
 def evaluate_messidor_status(
     results_dir: Path = RESULTS_DIR,
     messidor_zip_path: Optional[Path] = DEFAULT_MESSIDOR_ZIP,
-    messidor_dir_path: Optional[Path] = None,
+    messidor_dir_path: Optional[Path] = DEFAULT_MESSIDOR_DIR,
 ) -> ComponentStatus:
     """Dynamically evaluate external Messidor-1 status from verifiable local evidence.
 
@@ -544,7 +545,7 @@ def build_system_runtime_status(
     models_dir: Path = MODELS_DIR,
     train_config_path: Path = TRAIN_CONFIG_PATH,
     messidor_zip_path: Optional[Path] = DEFAULT_MESSIDOR_ZIP,
-    messidor_dir_path: Optional[Path] = None,
+    messidor_dir_path: Optional[Path] = DEFAULT_MESSIDOR_DIR,
 ) -> SystemRuntimeStatus:
     """Build complete evidence-driven runtime status snapshot."""
     now = _utc_now()

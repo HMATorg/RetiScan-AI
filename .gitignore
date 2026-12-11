@@ -17,6 +17,7 @@ build/
 
 # Large distribution & restricted dataset archives (do not commit to Git)
 *.zip
+*.rar
 external_eval_outputs/
 
 # Opt-in anonymous local history (never commit user session data)
