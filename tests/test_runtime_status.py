@@ -168,6 +168,7 @@ def test_dynamic_system_runtime_status_consistency(engine: RetiScanEngine):
     assert sys_status.model.state == "VERIFIED"
     assert sys_status.device.state == "VERIFIED"
     assert sys_status.research.state == "VERIFIED"
-    assert sys_status.iqa.state == "PENDING"
+    assert sys_status.iqa.state == "VERIFIED"
+    assert sys_status.iqa.metadata["self_check_passed"] is True
     assert sys_status.messidor.state in {"IMAGES_ONLY", "NOT_CONFIGURED"}
     assert len(sys_status.as_list()) == 6
